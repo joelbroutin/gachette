@@ -1,0 +1,18 @@
+# Secrets : ne JAMAIS les versionner
+.env
+*.key
+ARRET
+
+# Journaux et données locales
+*.db
+.demo_arret
+
+# Outils
+node_modules/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.venv/

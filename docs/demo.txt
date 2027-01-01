@@ -1,0 +1,114 @@
+
+━━ Déploiement d'un mini-PancakeSwap local ━━
+
+routeur 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+Sain   0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9  (10 BNB de liquidité)
+Taxe   0xa513E6E4b8f2a923D98304ec87F64353C4D5C853  (10 BNB de liquidité)
+Piege  0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e  (10 BNB de liquidité)
+
+━━ 1. Cotation ━━
+
+$ gachette cotation 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 --bnb 0.1 --reseau local
+ Jeton         SAIN (0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9) 
+ Paire         0xDEDC0D7FCdFe17a09D69a34112EE8A1621BD83e0        
+ Liquidité     10.000000 BNB                                     
+ Prix          0.0000100000 BNB / jeton                          
+ Pour 0.1 BNB  9,871.5803 SAIN (hors taxe)                       
+ Impact        0.98 %                                            
+
+━━ 2. Détecteur de pièges sur les trois jetons ━━
+
+$ gachette verifier 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 --bnb 0.1 --reseau local
+ Jeton                SAIN (0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9) 
+ Achat                possible                                          
+ Revente              possible                                          
+ Taxe à l'achat       0.00 %                                            
+ Taxe à la revente    0.00 %                                            
+ Perte aller-retour   0.59 % (frais + taxes + impact)                   
+ Gaz achat / revente  112,485 / 66,782                                  
+Verdict : aucun piège détecté (ce qui ne garantit pas que le projet soit sain).
+
+$ gachette verifier 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853 --bnb 0.1 --reseau local
+ Jeton                TAXE (0xa513E6E4b8f2a923D98304ec87F64353C4D5C853) 
+ Achat                possible                                          
+ Revente              possible                                          
+ Taxe à l'achat       4.99 %                                            
+ Taxe à la revente    7.93 %                                            
+ Perte aller-retour   13.01 % (frais + taxes + impact)                  
+ Gaz achat / revente  119,715 / 69,212                                  
+Verdict : aucun piège détecté (ce qui ne garantit pas que le projet soit sain).
+
+$ gachette verifier 0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e --bnb 0.1 --reseau local
+ Jeton                PIEGE (0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e) 
+ Achat                possible                                           
+ Revente              BLOQUÉE                                            
+ Taxe à l'achat       0.00 %                                             
+ Taxe à la revente    0.00 %                                             
+ Perte aller-retour   100.00 % (frais + taxes + impact)                  
+ Gaz achat / revente  112,485 / 0                                        
+ Raison               TransferHelper: TRANSFER_FROM_FAILED               
+Verdict : à éviter — REVENTE BLOQUÉE (piège) : TransferHelper: TRANSFER_FROM_FAILED
+
+
+━━ 3. Achat du jeton sain ━━
+
+$ gachette acheter 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 --bnb 0.03 --journal /home/claude/gachette/demo.db --reseau local
+ Sens             achat                                                              
+ Jeton            SAIN (0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9)                  
+ BNB dépensés     0.030000                                                           
+ Jetons reçus     2,982.0806                                                         
+ Minimum garanti  2,952.2598                                                         
+ Gaz payé         0.000184 BNB                                                       
+ Relances         0                                                                  
+ Transaction      0xfb28b991d33f1c76496825325e261f28f5df8a154e26cd154814095257d29118 
+
+━━ 4. Tentative d'achat du piège : refusée avant toute dépense ━━
+
+$ gachette acheter 0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e --bnb 0.03 --journal /home/claude/gachette/demo.db --reseau local
+Refusé : Simulation négative : REVENTE BLOQUÉE (piège) : TransferHelper: TRANSFER_FROM_FAILED
+
+━━ 5. Achat du jeton taxé : le minimum intègre la taxe mesurée ━━
+
+$ gachette acheter 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853 --bnb 0.02 --journal /home/claude/gachette/demo.db --reseau local
+ Sens             achat                                                              
+ Jeton            TAXE (0xa513E6E4b8f2a923D98304ec87F64353C4D5C853)                  
+ BNB dépensés     0.020000                                                           
+ Jetons reçus     1,890.5303                                                         
+ Minimum garanti  1,871.8220                                                         
+ Gaz payé         0.000189 BNB                                                       
+ Relances         0                                                                  
+ Transaction      0x1429aa177c1faa9f7fa975f7905c4b88a1a7c3cd16abd7269b606563a9210778 
+
+━━ 6. Revente totale du jeton sain ━━
+
+$ gachette vendre 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 --journal /home/claude/gachette/demo.db --reseau local
+ Sens             vente                                                              
+ Jeton            SAIN (0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9)                  
+ Jetons vendus    2,982.0806                                                         
+ BNB reçus        0.029821                                                           
+ Minimum garanti  0.029523                                                           
+ Gaz payé         0.000179 BNB                                                       
+ Relances         0                                                                  
+ Transaction      0x21ebfd296ec3ba6e0ce4f47e422eb4e1f49328a9d726fcfac2a90b797f9378b2 
+
+━━ 7. Garde-fou : un ordre trop gros est bloqué ━━
+
+$ gachette acheter 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9 --bnb 0.5 --journal /home/claude/gachette/demo.db --reseau local
+Refusé : 0.5 BNB dépasse le maximum par ordre (0.05 BNB).
+
+━━ 8. Journal ━━
+
+$ gachette journal --journal /home/claude/gachette/demo.db
+┏━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Date           ┃ Réseau ┃ Sens        ┃ Jeton ┃ BNB      ┃ Statut   ┃ Détail                     ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 01/01 13:12:33 │ local  │ achat       │ SAIN  │ 0.500000 │ refuse   │ 0.5 BNB dépasse le maximum │
+│                │        │             │       │          │          │ par ordre (0.05 BNB).      │
+│ 01/01 13:12:32 │ local  │ vente       │ SAIN  │ 0.029821 │ confirme │ 0x21ebfd296ec3ba6e0ce4f47… │
+│ 01/01 13:12:31 │ local  │ approbation │ SAIN  │          │ confirme │ 0xdc80dd8086888e173a55b9f… │
+│ 01/01 13:12:30 │ local  │ achat       │ TAXE  │ 0.020000 │ confirme │ 0x1429aa177c1faa9f7fa975f… │
+│ 01/01 13:12:29 │ local  │ achat       │ PIEGE │ 0.030000 │ refuse   │ Simulation négative :      │
+│                │        │             │       │          │          │ REVENTE BLOQUÉE (piège) :  │
+│                │        │             │       │          │          │ TransferHelper: TRANSF     │
+│ 01/01 13:12:28 │ local  │ achat       │ SAIN  │ 0.030000 │ confirme │ 0xfb28b991d33f1c764968253… │
+└────────────────┴────────┴─────────────┴───────┴──────────┴──────────┴────────────────────────────┘

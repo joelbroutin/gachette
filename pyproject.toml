@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gachette"
+version = "1.0.0"
+description = "Moteur d'exécution PancakeSwap v2 pour la BNB Chain : simulation anti-piège, garde-fous, envoi fiable."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Joel Broutin", email = "contact@joelbroutin.fr" }]
+requires-python = ">=3.10"
+dependencies = [
+    "web3>=7,<9",
+    "typer>=0.12",
+    "rich>=13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+gachette = "gachette.cli:app"
+
+[tool.setuptools]
+packages = ["gachette"]
+
+[tool.setuptools.package-data]
+gachette = ["artefacts/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
